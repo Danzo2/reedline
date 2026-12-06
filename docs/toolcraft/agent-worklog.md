@@ -175,6 +175,7 @@ Active change: reedline-default-clip-1
 - User-visible result: a new visitor (no saved workspace) opens to the refracted, playing blue flower clip; existing local workspace data keeps precedence until Reset; Reset restores the clip.
 - Verification: tsc, vite build, app vitest, test:feature source.image source.video persistence.reload, built-in browser first open plus photo replacement.
 - Risks: default resources are fetched from the site root (/toolcraft-defaults/...), so a sub-path deploy cannot resolve them. Saved zoom stays 100% because the signed persistence spec assumes it, so a 1920px square artboard opens as a close crop on typical screens.
+- Superseded (reedline-default-zoom-50): by user choice ("50% zoom, one test fails") the saved default zoom is 50%. Known failure: signed e2e/app-persistence.spec.ts (persistence.reload) hard-codes 110% (100% + one Zoom in) and now fails at 60%; upstream fix is to derive its expected zoom from the app's saved default zoom in the Toolcraft source and regenerate.
 
 ## Evidence
 

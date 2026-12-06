@@ -44,7 +44,7 @@
         "unit": "px",
         "width": 1920
       },
-      "zoom": 100,
+      "zoom": 50,
       "mode": "finite"
     },
     "panels": {
