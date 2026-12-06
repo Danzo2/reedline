@@ -67,7 +67,7 @@ export const appProductReadiness: ToolcraftProductReadiness = {
     },
   ],
   mode: "product",
-  productName: "Reeded Glass",
+  productName: "Reedline",
   productSummary:
     "Applies an animated reeded (fluted) glass refraction with dispersion, imperfections and optional film grain to an uploaded photo, and exports PNG/JPG stills and seamless MP4/WebM loops.",
   requestedBehavior:
@@ -160,8 +160,8 @@ export const appAcceptance: readonly ToolcraftComponentAcceptance[] = [
     componentType: "fileDrop",
     evidence: "media-lifecycle",
     expectedObservable:
-      "First open shows the saved default dandelion photo; uploading a WebP or PNG replaces it with the refracted photo and fits the artboard to the photo's aspect ratio; rotate refits it and rotate/flip change the output; remove clears it; Reset restores the default photo.",
-    fixture: "mismatched-aspect WebP photo replacing the saved default photo, then a PNG",
+      "First open shows the saved default blue flower clip; uploading a WebP or PNG takes over as the refracted source and fits the artboard to the photo's aspect ratio; rotate refits it and rotate/flip change the output; remove falls back to the default clip; Reset removes the photo and keeps the default clip.",
+    fixture: "mismatched-aspect WebP photo uploaded over the saved default clip, then a PNG",
     id: "source.image",
     kind: "control",
     mediaLifecycleCoverage: ["upload", "remove", "reset", "rotate", "flip", "transform-output"],
@@ -179,8 +179,8 @@ export const appAcceptance: readonly ToolcraftComponentAcceptance[] = [
     componentType: "fileDrop",
     evidence: "media-lifecycle",
     expectedObservable:
-      "Uploading an MP4 clip replaces the photo with the refracted clip, fits the artboard to the clip's aspect ratio and sets the timeline duration to the clip's length; scrubbing shows the clip frame at that time; removing the clip returns to the photo; Reset of the Source section removes the clip.",
-    fixture: "2 s 640x360 MP4 clip whose colour changes over time, uploaded over the default photo",
+      "First open refracts the saved default blue flower clip; uploading an MP4 clip replaces it, fits the artboard to the clip's aspect ratio and sets the timeline duration to the clip's length; scrubbing shows the clip frame at that time; removing the clip empties the output when no photo is attached; Reset of the Source section restores the default clip.",
+    fixture: "2 s 640x360 MP4 clip whose colour changes over time, replacing the default clip",
     id: "source.video",
     kind: "control",
     mediaLifecycleCoverage: ["upload", "remove", "reset"],
@@ -464,7 +464,7 @@ export const appControlSectionInventory: readonly ToolcraftControlSectionInvento
     entityId: "source-photo",
     finiteSelectors: [],
     groupingReason:
-      "The uploaded photo or MP4 clip is the single source the glass refracts; an attached clip takes priority over the photo, so both uploaders share one section and reset scope.",
+      "The uploaded photo or MP4 clip is the single source the glass refracts; the most recently attached one drives the output, so both uploaders share one section and reset scope.",
     id: "source",
     targets: ["source.image", "source.video"],
     title: "Source",

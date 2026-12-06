@@ -127,8 +127,10 @@ export function getGlassSourceVideo(
 }
 
 /**
- * The source the glass refracts: an attached video clip takes priority over
- * the photo, so uploading a clip switches the output without removing the photo.
+ * The source the glass refracts: the most recently attached of the photo and
+ * the clip (runtime media order appends imports). Uploading either one switches
+ * the output, including over the default clip, without removing the other;
+ * removing the active one falls back to the remaining source.
  */
 export type GlassActiveSource =
   | Readonly<{ asset: ToolcraftImageAsset; kind: "image" }>
@@ -138,8 +140,10 @@ export function getGlassActiveSource(
   mediaAssets: readonly ToolcraftMediaAsset[],
 ): GlassActiveSource | null {
   const video = getGlassSourceVideo(mediaAssets);
-  if (video) return { asset: video, kind: "video" };
   const image = getGlassSourceImage(mediaAssets);
+  if (video && (!image || mediaAssets.indexOf(video) > mediaAssets.indexOf(image))) {
+    return { asset: video, kind: "video" };
+  }
   return image ? { asset: image, kind: "image" } : null;
 }
 

@@ -139,7 +139,7 @@ describe("reeded glass source and scene", () => {
     expect(getGlassVideoTime(1, 5, 0)).toBe(0);
   });
 
-  it("an attached video clip takes priority over the photo", () => {
+  it("the most recently attached photo or clip drives the glass", () => {
     const clip: ToolcraftFileAsset = {
       assetKind: "file",
       fileName: "clip.mp4",
@@ -153,6 +153,9 @@ describe("reeded glass source and scene", () => {
     };
     expect(getGlassActiveSource([photo])).toEqual({ asset: photo, kind: "image" });
     expect(getGlassActiveSource([photo, clip])).toEqual({ asset: clip, kind: "video" });
+    // A photo uploaded after the (default) clip replaces it as the source.
+    expect(getGlassActiveSource([clip, photo])).toEqual({ asset: photo, kind: "image" });
+    expect(getGlassActiveSource([clip])).toEqual({ asset: clip, kind: "video" });
     expect(
       getGlassActiveSource([
         photo,

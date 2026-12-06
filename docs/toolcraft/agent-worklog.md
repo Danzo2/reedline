@@ -4,7 +4,7 @@
 
 Mode: product
 
-Active change: readme-license-1
+Active change: reedline-default-clip-1
 
 ## Decisions
 
@@ -156,6 +156,25 @@ Active change: readme-license-1
 - User-visible result: A fresh session opens with an empty Source until the user uploads a photo or clip; all other saved defaults are unchanged. The repository has a README and an MIT LICENSE and ships no bundled photos. The removed files are kept locally in .toolcraft/scratch/publish-backup.
 - Verification: app unit/contract tests, ai:check, files:check and docs:check.
 - Risks: the app has no cover (core/app-cover.md) by the user's choice; catalog registration would need one.
+
+### Focused edit - Reedline panel title
+- Entry type: focused
+- Change ID: reedline-title-1
+- Request: "Instead of Reeded Glass, use the word Reedline" (panel header screenshot).
+- Changed owner: src/app/app-schema.ts (controls panel title), src/app/app-acceptance-data.ts (productName).
+- User-visible result: The controls panel header reads "Reedline".
+- Verification: app unit/contract tests; fresh browser session shows the "Reedline" panel heading.
+- Risks: none; the browser tab title still comes from the Toolcraft app identity.
+
+### Focused edit - Default blue flower clip
+- Entry type: focused
+- Change ID: reedline-default-clip-1
+- Request: "ensure the reedline app has by default a video of the animated blue flowers already on the site upon open with the reeded glass effect so that its visible to new viewers".
+- Changed owner: src/app/app-defaults.json (complete v2 workspace defaults: source.video attachment, square 1920x1920 artboard and 10 s loop, mirroring what a fresh clip upload does), public/toolcraft-defaults/files/<sha256>.bin (packaged clip, 1280x1280 H.264 yuv420p faststart, 10.0 s seamless loop, 2.9 MB), src/app/glass/glass-values.ts (the most recently attached photo or clip is the active source, so a photo upload takes over from the default clip), Video control description, acceptance rows and e2e/product-source.spec.ts.
+- Decision: the existing source snapshot owns mediaAssets, so schema media.defaultAssets would be ignored; the packaged-resource workspace snapshot (core/setup-export.md#save-app-defaults) is the supported route. It was generated with the runtime's own createToolcraftAppDefaults writer and validated with parseToolcraftAppDefaults; Save State as Default was not clicked by request.
+- User-visible result: a new visitor (no saved workspace) opens to the refracted, playing blue flower clip; existing local workspace data keeps precedence until Reset; Reset restores the clip.
+- Verification: tsc, vite build, app vitest, test:feature source.image source.video persistence.reload, built-in browser first open plus photo replacement.
+- Risks: default resources are fetched from the site root (/toolcraft-defaults/...), so a sub-path deploy cannot resolve them. Saved zoom stays 100% because the signed persistence spec assumes it, so a 1920px square artboard opens as a close crop on typical screens.
 
 ## Evidence
 

@@ -25,7 +25,7 @@ export const appSchema = defineToolcraft({
     panels: {
       controls: {
         sections: [...glassControlSections],
-        title: "Reeded Glass",
+        title: "Reedline",
       },
     },
     toolbar: {

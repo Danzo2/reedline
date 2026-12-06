@@ -7,13 +7,13 @@
       "appearance.background": "#000000",
       "canvas.workspaceBackground": "dots",
       "canvas.aspectRatio": {
-        "height": 9,
-        "mode": "preset",
-        "value": "16:9",
-        "width": 16
+        "height": 1,
+        "mode": "custom",
+        "value": "1:1",
+        "width": 1
       },
       "canvas.size.width": 1920,
-      "canvas.size.height": 1080,
+      "canvas.size.height": 1920,
       "canvas.renderScale": 2,
       "glass.amount": 2,
       "glass.dispersion": 0.64,
@@ -40,7 +40,7 @@
         "y": 0
       },
       "size": {
-        "height": 1080,
+        "height": 1920,
         "unit": "px",
         "width": 1920
       },
@@ -76,18 +76,51 @@
       }
     },
     "timeline": {
-      "currentTimeSeconds": 0.9407000000119383,
-      "durationSeconds": 5,
+      "currentTimeSeconds": 0,
+      "durationSeconds": 10,
       "expanded": false,
       "isLooping": true,
       "isPlaying": true,
       "selectedKeyframeId": null,
       "keyframeGroups": []
     },
-    "layers": [],
+    "layers": [
+      {
+        "id": "default-blue-flowers-layer",
+        "name": "blue-flowers",
+        "visible": true,
+        "kind": "layer",
+        "displayName": "blue-flowers"
+      }
+    ],
     "selectedLayerId": null,
-    "mediaAssets": []
+    "mediaAssets": [
+      {
+        "lifecycle": "restoring",
+        "resourceRef": "media:file:sha256:ec304cd0c874282c68c0221f8b82d8ccb8821ab9bcabb079d32aa6cca480cfd3",
+        "assetKind": "file",
+        "fileName": "blue-flowers.mp4",
+        "id": "default-blue-flowers",
+        "layerId": "default-blue-flowers-layer",
+        "mimeType": "video/mp4",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "sourceTarget": "source.video"
+      }
+    ]
   },
-  "resources": [],
+  "resources": [
+    {
+      "byteLength": 2938382,
+      "contentType": "video/mp4",
+      "dependencies": [],
+      "durable": true,
+      "path": "toolcraft-defaults/files/ec304cd0c874282c68c0221f8b82d8ccb8821ab9bcabb079d32aa6cca480cfd3.bin",
+      "ref": "media:file:sha256:ec304cd0c874282c68c0221f8b82d8ccb8821ab9bcabb079d32aa6cca480cfd3",
+      "sha256": "ec304cd0c874282c68c0221f8b82d8ccb8821ab9bcabb079d32aa6cca480cfd3"
+    }
+  ],
   "theme": "dark"
 }

@@ -15,6 +15,9 @@ import {
 } from "./product-glass-support";
 import { expect, test } from "./toolcraft-product-test";
 
+/** The saved default source clip (src/app/app-defaults.json). */
+const DEFAULT_CLIP_NAME = "blue-flowers.mp4";
+
 test("browser: photo upload, transform, remove and reset drive the glass output", async ({ page }) => {
   await page.goto("/");
   const session = await createToolcraftBrowserProofSession(page);
@@ -22,8 +25,8 @@ test("browser: photo upload, transform, remove and reset drive the glass output"
     await controlTarget(page, "canvas.size.width").getByRole("textbox").inputValue(),
     await controlTarget(page, "canvas.size.height").getByRole("textbox").inputValue(),
   ];
-  // The saved 16:9 artboard has a 1920px long edge that auto-fit preserves.
-  expect(await canvasSize()).toEqual(["1920", "1080"]);
+  // The saved square artboard (fitted to the default clip) has a 1920px long edge that auto-fit preserves.
+  expect(await canvasSize()).toEqual(["1920", "1920"]);
 
   const observeLifecycle = session.observe((root) => {
     const field = root.querySelector('[data-toolcraft-control-target="source.image"]');
@@ -35,15 +38,16 @@ test("browser: photo upload, transform, remove and reset drive the glass output"
     const sourceName = output?.dataset.glassSourceName ?? "";
     return { itemIds, outputSignature: rendered ? `glass:rendered:${sourceName}` : "glass:empty" };
   });
-  // WebP upload (replacing the saved default photo) must decode and render.
+  // WebP upload (taking over from the saved default clip) must decode and render.
   const bytes = await createFixturePhoto(page, { height: 400, mimeType: "image/webp", width: 900 });
 
-  // First open shows the saved default dandelion photo.
+  // First open shows the saved default blue flower clip; no photo is attached.
   await waitForGlassFrame(page);
-  await expect(controlTarget(page, "source.image").locator("img[alt]")).toHaveCount(1);
+  await expect(controlTarget(page, "source.image").locator("img[alt]")).toHaveCount(0);
+  await expect(page.locator(GLASS_OUTPUT_SELECTOR)).toHaveAttribute("data-glass-source-kind", "video");
   await expect(page.locator(GLASS_OUTPUT_SELECTOR)).toHaveAttribute(
     "data-glass-source-name",
-    "Dandelion Seeds in Focus.png",
+    DEFAULT_CLIP_NAME,
   );
 
   // Upload: a 9:4 WebP photo auto-fits the artboard to its aspect ratio (1920 long edge).
@@ -76,19 +80,19 @@ test("browser: photo upload, transform, remove and reset drive the glass output"
   // The 90° rotation refits the artboard to the now-portrait photo; flips keep it.
   await expect.poll(canvasSize).toEqual(["854", "1920"]);
 
-  // Remove clears the glass output.
+  // Remove falls back to the default clip that is still attached.
   await controlTarget(page, "source.image").getByRole("button", { name: /remove|clear/iu }).first().click();
-  await expect(page.locator(GLASS_OUTPUT_SELECTOR)).toHaveAttribute("data-visible", "false");
+  await expect(page.locator(GLASS_OUTPUT_SELECTOR)).toHaveAttribute("data-glass-source-kind", "video");
+  await expect(page.locator(GLASS_OUTPUT_SELECTOR)).toHaveAttribute("data-visible", "true");
 
-  // Upload again, then Reset the Source section restores the saved default photo.
+  // Upload again, then Reset the Source section removes the photo and keeps the default clip.
   await uploadFixturePhoto(page);
   await waitForGlassFrame(page);
   await page.getByRole("button", { name: "Reset Source section" }).click();
-  await expect(controlTarget(page, "source.image").locator("img[alt]")).toHaveCount(1);
-  await expect(controlTarget(page, "source.image").locator('img[alt="fixture-photo.png"]')).toHaveCount(0);
+  await expect(controlTarget(page, "source.image").locator("img[alt]")).toHaveCount(0);
   await expect(page.locator(GLASS_OUTPUT_SELECTOR)).toHaveAttribute(
     "data-glass-source-name",
-    "Dandelion Seeds in Focus.png",
+    DEFAULT_CLIP_NAME,
   );
 });
 
@@ -140,12 +144,13 @@ test("browser: MP4 clip upload, playback, remove and reset drive the glass outpu
     await field.locator('input[type="file"]').setInputFiles(CLIP_PATH);
   });
 
-  // First open renders the saved default photo at 16:9.
+  // First open renders the saved default blue flower clip on a square artboard with a 10 s loop.
   await waitForGlassFrame(page);
-  await expect(output).toHaveAttribute("data-glass-source-kind", "image");
-  expect(await canvasSize()).toEqual(["1920", "1080"]);
+  await expect(output).toHaveAttribute("data-glass-source-kind", "video");
+  await expect(output).toHaveAttribute("data-glass-source-name", DEFAULT_CLIP_NAME);
+  expect(await canvasSize()).toEqual(["1920", "1920"]);
 
-  // Upload: the 4:3, 2 s clip replaces the photo, refits the artboard and sets the loop length.
+  // Upload: the 4:3, 2 s clip replaces the default clip, refits the artboard and sets the loop length.
   await expectToolcraftMediaLifecycle(
     observeLifecycle,
     uploadClip,
@@ -168,17 +173,17 @@ test("browser: MP4 clip upload, playback, remove and reset drive the glass outpu
   const blue = await readGlassMeanColor(page);
   expect(blue[2]).toBeGreaterThan(blue[0] + 80);
 
-  // Remove: the photo becomes the source again.
+  // Remove: with no photo attached the glass output empties.
   await expectToolcraftMediaLifecycle(
     observeLifecycle,
     session.controlAction("source.video", async (field) => {
       await field.getByRole("button", { name: /remove|clear/iu }).first().click();
     }),
-    { itemIds: [], outputSignature: "glass:image:Dandelion Seeds in Focus.png" },
+    { itemIds: [], outputSignature: "glass:empty" },
     { requirementId: "source.video" },
   );
 
-  // Upload again, then Reset the Source section removes the clip.
+  // Upload again, then Reset the Source section restores the default clip.
   await expectToolcraftMediaLifecycle(
     observeLifecycle,
     uploadClip,
@@ -190,7 +195,7 @@ test("browser: MP4 clip upload, playback, remove and reset drive the glass outpu
     session.action((currentPage) =>
       currentPage.getByRole("button", { name: "Reset Source section" }).click(),
     ),
-    { itemIds: [], outputSignature: "glass:image:Dandelion Seeds in Focus.png" },
+    { itemIds: [], outputSignature: `glass:video:${DEFAULT_CLIP_NAME}` },
     { requirementId: "source.video" },
   );
 });

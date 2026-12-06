@@ -36,7 +36,7 @@ export const sourceSection: ProductSection = {
       applicability: always,
       assetKind: "file",
       description:
-        "An MP4 clip replaces the photo as the glass source while attached. A new clip sets the loop length to its duration and fits the canvas to its aspect ratio; exports render every frame of the clip.",
+        "The most recently attached photo or MP4 clip is the glass source; the app opens with a sample clip. A new clip sets the loop length to its duration and fits the canvas to its aspect ratio; exports render every frame of the clip.",
       label: "Video",
       performanceRole: "responsiveness",
       performanceReason:
